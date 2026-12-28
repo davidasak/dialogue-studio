@@ -1,10 +1,15 @@
 import time
 
 from deep_translator import MyMemoryTranslator
+from deep_translator.constants import BASE_URLS
 from langdetect import LangDetectException, detect
 
 from app.services.translation.base import TranslationProvider
 from app.services.translation.google_translate import TranslationError
+
+# deep-translator hardcodes MyMemory's base URL over plain HTTP; the API
+# itself serves HTTPS too, which is what most outbound network policies allow.
+BASE_URLS["MYMEMORY"] = BASE_URLS["MYMEMORY"].replace("http://", "https://")
 
 MAX_ATTEMPTS = 3
 BASE_DELAY_SECONDS = 2.0

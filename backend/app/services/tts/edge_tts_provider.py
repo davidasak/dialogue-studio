@@ -1,3 +1,5 @@
+import os
+
 import edge_tts
 
 from app.services.tts.base import TTSProvider, VoiceInfo
@@ -5,6 +7,13 @@ from app.services.tts.base import TTSProvider, VoiceInfo
 
 class TTSError(Exception):
     pass
+
+
+def _proxy() -> str | None:
+    # edge-tts talks to Microsoft's service over a WebSocket, which aiohttp
+    # only proxies when told to explicitly (trust_env does not cover
+    # ws_connect), so forward the standard proxy env var ourselves.
+    return os.environ.get("HTTPS_PROXY") or os.environ.get("https_proxy")
 
 
 def _signed_percent(value: int) -> str:
@@ -33,6 +42,7 @@ class EdgeTTSProvider(TTSProvider):
                 voice_id,
                 rate=_signed_percent(rate_percent),
                 pitch=_signed_hz(pitch_percent),
+                proxy=_proxy(),
             )
             chunks = bytearray()
             async for chunk in communicate.stream():
@@ -47,7 +57,7 @@ class EdgeTTSProvider(TTSProvider):
             raise TTSError(f"Speech synthesis failed: {exc}") from exc
 
     async def list_voices(self) -> list[VoiceInfo]:
-        raw_voices = await edge_tts.list_voices()
+        raw_voices = await edge_tts.list_voices(proxy=_proxy())
         voices: list[VoiceInfo] = []
         for v in raw_voices:
             locale = v.get("Locale", "")

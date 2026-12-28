@@ -1,5 +1,6 @@
 # Python
 backend/.venv/
+backend/venv/
 **/__pycache__/
 *.pyc
 
@@ -8,7 +9,7 @@ backend/.env
 frontend/.env.production
 
 # Generated media (not source)
-storage/
+/backend/storage/
 
 # Node
 frontend/node_modules/
