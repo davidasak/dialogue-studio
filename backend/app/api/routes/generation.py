@@ -19,8 +19,7 @@ from app.services.storage import storage_service
 from app.services.subtitles.srt_builder import build_entries, build_srt
 from app.services.translation import translation_provider
 from app.services.translation.google_translate import TranslationError
-from app.services.tts import tts_provider
-from app.services.tts.edge_tts_provider import TTSError
+from app.services.tts import TTSError, get_tts_provider
 
 router = APIRouter(tags=["generation"])
 
@@ -43,7 +42,7 @@ async def _synthesize_segment(project: Project, segment: Segment, db: Session) -
         )
     text_to_speak = _spoken_text(project, segment)
 
-    audio_bytes = await tts_provider.synthesize(
+    audio_bytes = await get_tts_provider(speaker.tts_provider).synthesize(
         text_to_speak,
         speaker.voice_id,
         speaker.speaking_rate_percent,

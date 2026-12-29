@@ -16,11 +16,13 @@ const SAMPLE_TEXT: Record<string, string> = {
 
 export function VoicePreviewButton({
   voiceId,
+  provider = "edge",
   language,
   ratePercent = 0,
   pitchPercent = 0,
 }: {
   voiceId: string;
+  provider?: string;
   language: string;
   ratePercent?: number;
   pitchPercent?: number;
@@ -38,7 +40,7 @@ export function VoicePreviewButton({
     setLoading(true);
     try {
       const text = SAMPLE_TEXT[language] ?? SAMPLE_TEXT.en;
-      const blob = await api.previewVoice(text, voiceId, ratePercent, pitchPercent);
+      const blob = await api.previewVoice(text, voiceId, provider, ratePercent, pitchPercent);
       const url = URL.createObjectURL(blob);
       const audio = new Audio(url);
       audioRef.current = audio;

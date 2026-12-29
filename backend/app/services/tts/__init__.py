@@ -1,6 +1,26 @@
-from app.services.tts.base import TTSProvider, VoiceInfo
+from app.services.tts.base import TTSError, TTSProvider, VoiceInfo
 from app.services.tts.edge_tts_provider import EdgeTTSProvider
+from app.services.tts.elevenlabs_provider import ElevenLabsProvider
 
-tts_provider: TTSProvider = EdgeTTSProvider()
+DEFAULT_TTS_PROVIDER = "edge"
 
-__all__ = ["TTSProvider", "VoiceInfo", "EdgeTTSProvider", "tts_provider"]
+tts_providers: dict[str, TTSProvider] = {
+    "edge": EdgeTTSProvider(),
+    "elevenlabs": ElevenLabsProvider(),
+}
+
+
+def get_tts_provider(name: str | None) -> TTSProvider:
+    return tts_providers.get(name or DEFAULT_TTS_PROVIDER, tts_providers[DEFAULT_TTS_PROVIDER])
+
+
+__all__ = [
+    "TTSError",
+    "TTSProvider",
+    "VoiceInfo",
+    "EdgeTTSProvider",
+    "ElevenLabsProvider",
+    "DEFAULT_TTS_PROVIDER",
+    "tts_providers",
+    "get_tts_provider",
+]

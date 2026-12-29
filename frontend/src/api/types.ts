@@ -2,6 +2,7 @@ export interface Speaker {
   id: string;
   display_name: string;
   order_index: number;
+  tts_provider: string;
   voice_id: string | null;
   voice_label: string | null;
   voice_gender: string | null;
@@ -52,6 +53,12 @@ export interface Voice {
   gender: string;
   language: string;
   locale: string;
+}
+
+export interface TTSProviderInfo {
+  id: string;
+  label: string;
+  configured: boolean;
 }
 
 export type JobStatus = "pending" | "running" | "done" | "error";

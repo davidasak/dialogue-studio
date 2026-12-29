@@ -16,6 +16,7 @@ class Speaker(Base):
     display_name: Mapped[str] = mapped_column(String(100))
     order_index: Mapped[int] = mapped_column(Integer, default=0)
 
+    tts_provider: Mapped[str] = mapped_column(String(20), default="edge", server_default="edge")
     voice_id: Mapped[str | None] = mapped_column(String(100), nullable=True)
     voice_label: Mapped[str | None] = mapped_column(String(150), nullable=True)
     voice_gender: Mapped[str | None] = mapped_column(String(20), nullable=True)

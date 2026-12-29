@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { api } from "../api/client";
 import { toVoiceLanguage } from "../api/languageVoiceMap";
 import { SUPPORTED_LANGUAGES } from "../api/types";
-import type { Speaker, Voice } from "../api/types";
+import type { Speaker, TTSProviderInfo, Voice } from "../api/types";
 import { TrashIcon } from "../layout/icons";
 import { VoicePreviewButton } from "./VoicePreviewButton";
 
@@ -16,12 +16,14 @@ export function SpeakerCard({
   speaker,
   index,
   defaultLanguage,
+  providers,
   onUpdate,
   onRemove,
 }: {
   speaker: Speaker;
   index: number;
   defaultLanguage: string;
+  providers: TTSProviderInfo[];
   onUpdate: (payload: Record<string, unknown>) => void;
   onRemove: () => void;
 }) {
@@ -30,11 +32,17 @@ export function SpeakerCard({
   );
   const [voices, setVoices] = useState<Voice[] | null>(null);
   const [name, setName] = useState(speaker.display_name);
+  const provider = speaker.tts_provider || "edge";
 
   useEffect(() => {
     setVoices(null);
-    api.listVoices(voiceLanguage).then(setVoices).catch(() => setVoices([]));
-  }, [voiceLanguage]);
+    api.listVoices(voiceLanguage, provider).then(setVoices).catch(() => setVoices([]));
+  }, [voiceLanguage, provider]);
+
+  function handleProviderChange(nextProvider: string) {
+    // Voice ids aren't shared between providers, so the old selection no longer applies.
+    onUpdate({ tts_provider: nextProvider, voice_id: null, voice_label: null, voice_gender: null });
+  }
 
   function handleVoiceChange(voiceId: string) {
     const voice = voices?.find((v) => v.voice_id === voiceId);
@@ -62,32 +70,54 @@ export function SpeakerCard({
 
       <div className="field-row">
         <div className="field">
-          <label>Voice language</label>
-          <select value={voiceLanguage} onChange={(e) => setVoiceLanguage(e.target.value)}>
-            {SUPPORTED_LANGUAGES.map((l) => (
-              <option key={l.code} value={toVoiceLanguage(l.code)}>
-                {l.label}
+          <label>Voice provider</label>
+          <select value={provider} onChange={(e) => handleProviderChange(e.target.value)}>
+            {providers.map((p) => (
+              <option key={p.id} value={p.id} disabled={!p.configured}>
+                {p.label}
+                {!p.configured ? " (needs API key)" : ""}
               </option>
             ))}
           </select>
         </div>
-        <div className="field">
-          <label>Voice</label>
-          <div style={{ display: "flex", gap: 8 }}>
-            <select
-              value={speaker.voice_id ?? ""}
-              onChange={(e) => handleVoiceChange(e.target.value)}
-              disabled={!voices}
-            >
-              {!voices && <option>Loading...</option>}
-              {voices?.map((v) => (
-                <option key={v.voice_id} value={v.voice_id}>
-                  {v.label} ({v.gender})
+        {provider === "edge" && (
+          <div className="field">
+            <label>Voice language</label>
+            <select value={voiceLanguage} onChange={(e) => setVoiceLanguage(e.target.value)}>
+              {SUPPORTED_LANGUAGES.map((l) => (
+                <option key={l.code} value={toVoiceLanguage(l.code)}>
+                  {l.label}
                 </option>
               ))}
             </select>
-            {speaker.voice_id && <VoicePreviewButton voiceId={speaker.voice_id} language={voiceLanguage} ratePercent={speaker.speaking_rate_percent} />}
           </div>
+        )}
+      </div>
+
+      <div className="field">
+        <label>Voice</label>
+        <div style={{ display: "flex", gap: 8 }}>
+          <select
+            value={speaker.voice_id ?? ""}
+            onChange={(e) => handleVoiceChange(e.target.value)}
+            disabled={!voices}
+          >
+            {!voices && <option>Loading...</option>}
+            {voices?.length === 0 && <option>No voices available</option>}
+            {voices?.map((v) => (
+              <option key={v.voice_id} value={v.voice_id}>
+                {v.label} ({v.gender})
+              </option>
+            ))}
+          </select>
+          {speaker.voice_id && (
+            <VoicePreviewButton
+              voiceId={speaker.voice_id}
+              provider={provider}
+              language={voiceLanguage}
+              ratePercent={speaker.speaking_rate_percent}
+            />
+          )}
         </div>
       </div>
 

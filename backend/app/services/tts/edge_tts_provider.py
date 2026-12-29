@@ -2,11 +2,7 @@ import os
 
 import edge_tts
 
-from app.services.tts.base import TTSProvider, VoiceInfo
-
-
-class TTSError(Exception):
-    pass
+from app.services.tts.base import TTSError, TTSProvider, VoiceInfo
 
 
 def _proxy() -> str | None:

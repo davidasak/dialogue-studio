@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { api, ApiError } from "../api/client";
 import { SUPPORTED_LANGUAGES } from "../api/types";
-import type { Project, Segment, SegmentStatus } from "../api/types";
+import type { Project, Segment, SegmentStatus, TTSProviderInfo } from "../api/types";
 import { SpeakerCard } from "../components/SpeakerCard";
 import { DownloadIcon, PauseIcon, PlayIcon, RefreshIcon } from "../layout/icons";
 
@@ -32,7 +32,12 @@ export function ProjectEditor() {
   const [generating, setGenerating] = useState(false);
   const [jobError, setJobError] = useState<string | null>(null);
   const [regeneratingId, setRegeneratingId] = useState<string | null>(null);
+  const [providers, setProviders] = useState<TTSProviderInfo[]>([{ id: "edge", label: "Microsoft Edge (free)", configured: true }]);
   const pollRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    api.listProviders().then(setProviders).catch(() => {});
+  }, []);
 
   const load = useCallback(() => {
     if (!id) return;
@@ -129,6 +134,7 @@ export function ProjectEditor() {
               speaker={speaker}
               index={i}
               defaultLanguage={project.audio_language}
+              providers={providers}
               onUpdate={(payload) => api.updateSpeaker(project.id, speaker.id, payload).then(setProject)}
               onRemove={() => {
                 if (project.speakers.length <= 1) {

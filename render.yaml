@@ -22,6 +22,9 @@ services:
         sync: false
       - key: S3_REGION
         value: auto
+      - key: ELEVENLABS_API_KEY
+        sync: false
+        # Optional: only needed if you select the ElevenLabs voice provider.
       - key: CORS_ORIGINS
         sync: false
         # Set this manually in the Render dashboard, once you know the

@@ -2,6 +2,10 @@ from abc import ABC, abstractmethod
 from dataclasses import dataclass
 
 
+class TTSError(Exception):
+    pass
+
+
 @dataclass
 class VoiceInfo:
     voice_id: str
@@ -28,3 +32,8 @@ class TTSProvider(ABC):
     @abstractmethod
     async def list_voices(self) -> list[VoiceInfo]:
         raise NotImplementedError
+
+    @property
+    def configured(self) -> bool:
+        """Whether this provider has what it needs (e.g. an API key) to run."""
+        return True

@@ -1,4 +1,4 @@
-import type { GenerationJob, Project, ProjectSummary, Voice } from "./types";
+import type { GenerationJob, Project, ProjectSummary, TTSProviderInfo, Voice } from "./types";
 
 const STORAGE_KEY = "dialogue-studio:api-base-url";
 const BUILT_IN_URL = import.meta.env.VITE_API_URL ?? "http://localhost:8000";
@@ -94,16 +94,27 @@ export const api = {
       body: JSON.stringify(payload),
     }),
 
-  listVoices: (language?: string) =>
-    request<Voice[]>(`/voices${language ? `?language=${encodeURIComponent(language)}` : ""}`),
+  listProviders: () => request<TTSProviderInfo[]>("/voices/providers"),
+
+  listVoices: (language?: string, provider = "edge") => {
+    const params = new URLSearchParams({ provider });
+    if (language) params.set("language", language);
+    return request<Voice[]>(`/voices?${params.toString()}`);
+  },
 
   previewVoiceUrl: () => `${BASE_URL}/voices/preview`,
 
-  previewVoice: async (text: string, voice_id: string, rate_percent = 0, pitch_percent = 0) => {
+  previewVoice: async (
+    text: string,
+    voice_id: string,
+    provider = "edge",
+    rate_percent = 0,
+    pitch_percent = 0,
+  ) => {
     const res = await fetch(`${BASE_URL}/voices/preview`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ text, voice_id, rate_percent, pitch_percent }),
+      body: JSON.stringify({ text, voice_id, provider, rate_percent, pitch_percent }),
     });
     if (!res.ok) throw new ApiError("Voice preview failed", res.status);
     return res.blob();
