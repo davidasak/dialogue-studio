@@ -8,6 +8,12 @@ services:
     startCommand: "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port $PORT"
     autoDeploy: true
     envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+        # Render defaults to the newest Python (3.14), which has no
+        # prebuilt wheel yet for pydantic-core; building it from source
+        # fails in Render's build sandbox (Cargo can't write its cache
+        # there). 3.12 has wheels for every pinned dependency.
       - key: DATABASE_URL
         sync: false
       - key: STORAGE_BACKEND
